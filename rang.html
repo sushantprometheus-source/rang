@@ -1,0 +1,1411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rang – रंग</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --saffron: #FF6B00;
+    --saffron-light: #FF8C3A;
+    --saffron-pale: #FFF0E6;
+    --pink: #E91E8C;
+    --pink-light: #F06292;
+    --pink-pale: #FCE4F3;
+    --teal: #00897B;
+    --teal-light: #4DB6AC;
+    --teal-pale: #E0F2F1;
+    --gold: #F9A825;
+    --gold-pale: #FFF8E1;
+    --purple: #6A1B9A;
+    --purple-light: #AB47BC;
+    --bg: #0A0A0A;
+    --bg2: #141414;
+    --bg3: #1E1E1E;
+    --surface: #252525;
+    --border: rgba(255,255,255,0.08);
+    --text: #F5F5F5;
+    --text2: #AAAAAA;
+    --text3: #666666;
+    --radius: 16px;
+    --radius-sm: 10px;
+    --radius-xs: 6px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'Poppins', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .app-shell {
+    width: 390px;
+    height: 844px;
+    background: var(--bg);
+    border-radius: 44px;
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 0 0 8px #1a1a1a, 0 0 0 10px #333, 0 40px 80px rgba(0,0,0,0.8);
+  }
+
+  /* STATUS BAR */
+  .status-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 28px 0;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+    flex-shrink: 0;
+  }
+  .status-icons { display: flex; gap: 6px; align-items: center; }
+
+  /* TOP NAV */
+  .top-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 20px 8px;
+    flex-shrink: 0;
+  }
+  .logo {
+    font-family: 'Baloo 2', cursive;
+    font-size: 28px;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--saffron), var(--pink));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: -0.5px;
+  }
+  .logo-deva {
+    font-family: 'Noto Sans Devanagari', sans-serif;
+    font-size: 11px;
+    color: var(--text3);
+    font-weight: 400;
+    -webkit-text-fill-color: var(--text3);
+    background: none;
+    display: block;
+    margin-top: -6px;
+    letter-spacing: 1px;
+  }
+  .nav-icons { display: flex; gap: 18px; align-items: center; }
+  .nav-icon {
+    width: 36px; height: 36px;
+    background: var(--surface);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    transition: all 0.2s;
+    font-size: 16px;
+  }
+  .nav-icon:hover { background: var(--bg3); transform: scale(1.05); }
+  .notif-dot {
+    width: 8px; height: 8px;
+    background: var(--saffron);
+    border-radius: 50%;
+    border: 2px solid var(--bg);
+    position: absolute;
+    top: 1px; right: 1px;
+  }
+  .nav-icon { position: relative; }
+
+  /* STORIES */
+  .stories-section {
+    padding: 6px 0 10px;
+    flex-shrink: 0;
+  }
+  .stories-row {
+    display: flex;
+    gap: 12px;
+    padding: 0 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .stories-row::-webkit-scrollbar { display: none; }
+  .story-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .story-ring {
+    width: 62px; height: 62px;
+    border-radius: 50%;
+    padding: 2.5px;
+    position: relative;
+  }
+  .story-ring.active { background: linear-gradient(135deg, var(--saffron), var(--pink), var(--purple)); }
+  .story-ring.seen { background: linear-gradient(135deg, #444, #333); }
+  .story-ring.add { background: var(--surface); border: 2px dashed rgba(255,107,0,0.4); }
+  .story-avatar {
+    width: 100%; height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2.5px solid var(--bg);
+    background: var(--bg3);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    overflow: hidden;
+  }
+  .story-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+  .story-add-btn {
+    position: absolute;
+    bottom: 0; right: 0;
+    width: 20px; height: 20px;
+    background: var(--saffron);
+    border-radius: 50%;
+    border: 2px solid var(--bg);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: white;
+  }
+  .story-name {
+    font-size: 10px;
+    color: var(--text2);
+    font-weight: 500;
+    max-width: 62px;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* TAB BAR */
+  .tab-bar {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+    padding: 0 20px;
+    gap: 20px;
+    flex-shrink: 0;
+  }
+  .tab {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text3);
+    padding: 8px 4px;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .tab.active { color: var(--saffron); border-bottom-color: var(--saffron); }
+
+  /* FEED */
+  .feed {
+    flex: 1;
+    overflow-y: auto;
+    scrollbar-width: none;
+    padding-bottom: 70px;
+  }
+  .feed::-webkit-scrollbar { display: none; }
+
+  /* POST CARD */
+  .post-card {
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 2px;
+  }
+  .post-header {
+    display: flex;
+    align-items: center;
+    padding: 12px 16px 10px;
+    gap: 10px;
+  }
+  .post-avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: var(--bg3);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+    overflow: hidden;
+    border: 1.5px solid var(--border);
+  }
+  .post-user-info { flex: 1; }
+  .post-username { font-size: 13px; font-weight: 600; color: var(--text); }
+  .post-location { font-size: 11px; color: var(--text3); margin-top: 1px; }
+  .post-location span { color: var(--saffron); }
+  .post-more { font-size: 18px; color: var(--text3); cursor: pointer; padding: 0 4px; }
+
+  .post-image {
+    width: 100%;
+    aspect-ratio: 4/5;
+    background: var(--bg3);
+    position: relative;
+    overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 60px;
+  }
+  .post-image-bg {
+    width: 100%; height: 100%;
+    position: absolute;
+    top: 0; left: 0;
+  }
+  .post-image-overlay {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    padding: 40px 16px 14px;
+    background: linear-gradient(transparent, rgba(0,0,0,0.7));
+  }
+  .post-festival-tag {
+    display: inline-block;
+    background: rgba(255,107,0,0.85);
+    color: white;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    backdrop-filter: blur(4px);
+  }
+
+  .post-actions {
+    padding: 10px 16px 4px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .action-btn {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: none;
+    border: none;
+    color: var(--text2);
+    font-size: 13px;
+    font-family: 'Poppins', sans-serif;
+    cursor: pointer;
+    padding: 4px 0;
+    transition: all 0.15s;
+  }
+  .action-btn:hover { color: var(--text); }
+  .action-btn.liked { color: var(--pink); }
+  .action-btn .icon { font-size: 20px; }
+  .action-btn.liked .icon { animation: heartPop 0.3s ease; }
+  @keyframes heartPop {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.4); }
+    100% { transform: scale(1); }
+  }
+  .post-save { margin-left: auto; }
+
+  .post-likes {
+    padding: 2px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .post-caption {
+    padding: 4px 16px 10px;
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .post-caption .username { font-weight: 600; margin-right: 6px; }
+  .post-caption .hindi { 
+    font-family: 'Noto Sans Devanagari', sans-serif; 
+    font-size: 12px;
+    color: var(--text2);
+    display: block;
+    margin-top: 3px;
+  }
+  .caption-tags { color: var(--teal-light); font-weight: 500; }
+  .post-time {
+    padding: 0 16px 14px;
+    font-size: 10px;
+    color: var(--text3);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  /* AI CAPTION BADGE */
+  .ai-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: linear-gradient(135deg, rgba(106,27,154,0.3), rgba(233,30,140,0.3));
+    border: 1px solid rgba(233,30,140,0.3);
+    border-radius: 20px;
+    padding: 3px 10px;
+    font-size: 10px;
+    color: var(--pink-light);
+    font-weight: 500;
+    margin: 0 16px 10px;
+    cursor: pointer;
+    width: fit-content;
+    transition: all 0.2s;
+  }
+  .ai-badge:hover { background: linear-gradient(135deg, rgba(106,27,154,0.5), rgba(233,30,140,0.5)); }
+  .ai-badge .spark { font-size: 12px; }
+
+  /* EXPLORE GRID */
+  .explore-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    padding: 2px 0;
+  }
+  .explore-cell {
+    aspect-ratio: 1;
+    background: var(--bg3);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: opacity 0.2s;
+  }
+  .explore-cell:hover { opacity: 0.85; }
+  .explore-cell.wide { grid-column: span 2; }
+  .explore-cell.tall { grid-row: span 2; }
+  .explore-reel-icon {
+    position: absolute;
+    top: 6px; right: 6px;
+    font-size: 14px;
+    background: rgba(0,0,0,0.5);
+    padding: 2px 5px;
+    border-radius: 4px;
+  }
+  .explore-views {
+    position: absolute;
+    bottom: 6px; left: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    color: white;
+    background: rgba(0,0,0,0.5);
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+  .explore-gradient {
+    position: absolute;
+    inset: 0;
+    opacity: 0.7;
+  }
+
+  /* REELS SCREEN */
+  .reels-screen {
+    flex: 1;
+    overflow: hidden;
+    position: relative;
+  }
+  .reel-full {
+    width: 100%;
+    height: 100%;
+    background: var(--bg3);
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 80px;
+  }
+  .reel-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(transparent 40%, rgba(0,0,0,0.8));
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+  .reel-user { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .reel-avatar {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 2px solid white;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+  }
+  .reel-username { font-size: 14px; font-weight: 600; color: white; }
+  .reel-follow {
+    margin-left: auto;
+    background: transparent;
+    border: 1.5px solid white;
+    color: white;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 14px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-family: 'Poppins', sans-serif;
+  }
+  .reel-caption { font-size: 13px; color: white; line-height: 1.5; margin-bottom: 12px; }
+  .reel-caption .hindi-text { 
+    font-family: 'Noto Sans Devanagari', sans-serif;
+    font-size: 13px;
+  }
+  .reel-song {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 12px; color: rgba(255,255,255,0.8);
+    margin-bottom: 16px;
+  }
+  .music-disc {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--saffron), var(--pink));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    animation: spin 3s linear infinite;
+    flex-shrink: 0;
+  }
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+  .reel-side-actions {
+    position: absolute;
+    right: 16px;
+    bottom: 80px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+  }
+  .reel-action {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+  }
+  .reel-action-icon {
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(4px);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+  .reel-action-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: white;
+  }
+
+  /* PROFILE SCREEN */
+  .profile-screen { padding-bottom: 70px; }
+  .profile-header {
+    background: linear-gradient(135deg, rgba(255,107,0,0.15), rgba(233,30,140,0.1));
+    padding: 20px 16px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .profile-top {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 14px;
+  }
+  .profile-pic-ring {
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    padding: 3px;
+    background: linear-gradient(135deg, var(--saffron), var(--pink), var(--purple));
+    flex-shrink: 0;
+  }
+  .profile-pic {
+    width: 100%; height: 100%;
+    border-radius: 50%;
+    background: var(--bg3);
+    border: 3px solid var(--bg);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 36px;
+  }
+  .profile-stats { display: flex; gap: 20px; align-items: center; margin-top: 4px; }
+  .stat-item { text-align: center; }
+  .stat-num { font-size: 17px; font-weight: 700; color: var(--text); }
+  .stat-label { font-size: 11px; color: var(--text3); font-weight: 500; }
+  .profile-name-section { margin-bottom: 10px; }
+  .profile-name { font-size: 15px; font-weight: 700; color: var(--text); }
+  .profile-handle { font-size: 12px; color: var(--text3); }
+  .profile-bio {
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.5;
+    margin-bottom: 8px;
+  }
+  .profile-bio .hindi { 
+    font-family: 'Noto Sans Devanagari', sans-serif; 
+    font-size: 12px;
+  }
+  .profile-location { font-size: 12px; color: var(--saffron); font-weight: 500; margin-bottom: 14px; }
+  .profile-btns { display: flex; gap: 8px; margin-bottom: 16px; }
+  .profile-btn {
+    flex: 1;
+    padding: 7px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 600;
+    font-family: 'Poppins', sans-serif;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+  }
+  .profile-btn.primary {
+    background: linear-gradient(135deg, var(--saffron), var(--pink));
+    color: white;
+  }
+  .profile-btn.secondary {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .profile-highlights {
+    display: flex;
+    gap: 14px;
+    padding: 10px 0 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin: 0 -16px;
+    padding: 10px 16px;
+  }
+  .highlight-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+  }
+  .highlight-ring {
+    width: 58px; height: 58px;
+    border-radius: 50%;
+    padding: 2px;
+    background: linear-gradient(135deg, var(--gold), var(--saffron));
+  }
+  .highlight-inner {
+    width: 100%; height: 100%;
+    border-radius: 50%;
+    background: var(--bg3);
+    border: 2px solid var(--bg);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+  }
+  .highlight-label { font-size: 10px; color: var(--text2); text-align: center; }
+  .profile-grid-tabs {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+    border-top: 1px solid var(--border);
+    margin-top: 2px;
+  }
+  .grid-tab {
+    flex: 1;
+    padding: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+  }
+  .grid-tab.active { border-bottom-color: var(--saffron); }
+  .profile-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    padding: 2px 0;
+  }
+  .profile-cell {
+    aspect-ratio: 1;
+    background: var(--bg3);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 30px;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+  }
+  .profile-cell-gradient {
+    position: absolute;
+    inset: 0;
+    opacity: 0.5;
+  }
+
+  /* BOTTOM NAV */
+  .bottom-nav {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    background: linear-gradient(transparent, var(--bg) 30%);
+    padding: 8px 0 28px;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+  }
+  .bottom-tab {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    cursor: pointer;
+    padding: 4px 12px;
+    border-radius: 12px;
+    transition: all 0.2s;
+  }
+  .bottom-tab:hover { background: var(--surface); }
+  .bottom-tab-icon { font-size: 22px; }
+  .bottom-tab-label { font-size: 9px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.5px; }
+  .bottom-tab.active .bottom-tab-label { color: var(--saffron); }
+  .bottom-tab.active .bottom-tab-icon { filter: drop-shadow(0 0 6px rgba(255,107,0,0.5)); }
+
+  .create-btn {
+    width: 52px; height: 52px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, var(--saffron), var(--pink));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+    cursor: pointer;
+    box-shadow: 0 4px 20px rgba(255,107,0,0.4);
+    transition: all 0.2s;
+  }
+  .create-btn:hover { transform: scale(1.05); box-shadow: 0 6px 25px rgba(255,107,0,0.5); }
+
+  /* AI CAPTION MODAL */
+  .ai-modal {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    display: none;
+    align-items: flex-end;
+    z-index: 100;
+    backdrop-filter: blur(4px);
+  }
+  .ai-modal.show { display: flex; }
+  .ai-modal-sheet {
+    background: var(--bg2);
+    border-radius: 24px 24px 0 0;
+    width: 100%;
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-bottom: none;
+    animation: slideUp 0.3s ease;
+  }
+  @keyframes slideUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+  .ai-sheet-handle {
+    width: 36px; height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    margin: 0 auto 20px;
+  }
+  .ai-sheet-title {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    background: linear-gradient(135deg, var(--pink), var(--purple-light));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .ai-sheet-sub { font-size: 12px; color: var(--text3); margin-bottom: 16px; }
+  .ai-prompts { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .ai-prompt-chip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 12px;
+    color: var(--text2);
+    cursor: pointer;
+    font-family: 'Poppins', sans-serif;
+    transition: all 0.2s;
+  }
+  .ai-prompt-chip:hover { background: rgba(255,107,0,0.15); border-color: rgba(255,107,0,0.4); color: var(--saffron); }
+  .ai-result {
+    background: var(--surface);
+    border-radius: var(--radius-sm);
+    padding: 14px;
+    min-height: 80px;
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.6;
+    border: 1px solid var(--border);
+    position: relative;
+    margin-bottom: 12px;
+  }
+  .ai-loading {
+    display: flex; gap: 6px; align-items: center;
+    color: var(--text3);
+    font-size: 13px;
+  }
+  .dot-bounce { display: inline-flex; gap: 4px; }
+  .dot-bounce span {
+    width: 6px; height: 6px;
+    background: var(--pink);
+    border-radius: 50%;
+    animation: bounce 1s ease infinite;
+    display: inline-block;
+  }
+  .dot-bounce span:nth-child(2) { animation-delay: 0.15s; }
+  .dot-bounce span:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+  .ai-actions { display: flex; gap: 10px; }
+  .ai-btn {
+    flex: 1;
+    padding: 10px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 600;
+    font-family: 'Poppins', sans-serif;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+  }
+  .ai-btn.primary { background: linear-gradient(135deg, var(--pink), var(--purple)); color: white; }
+  .ai-btn.secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+  .ai-lang-toggle {
+    display: flex; gap: 6px; margin-bottom: 14px;
+  }
+  .lang-chip {
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text3);
+    font-family: 'Poppins', sans-serif;
+    transition: all 0.2s;
+  }
+  .lang-chip.active { background: rgba(233,30,140,0.2); border-color: var(--pink); color: var(--pink); }
+
+  /* Screen management */
+  .screen { display: none; flex-direction: column; height: 100%; }
+  .screen.active { display: flex; }
+
+  /* Scroll content */
+  .scroll-content { flex: 1; overflow-y: auto; scrollbar-width: none; padding-bottom: 80px; }
+  .scroll-content::-webkit-scrollbar { display: none; }
+
+  /* Colors for explore cells */
+  .cell-orange { background: linear-gradient(135deg, #FF6B00, #FF8C3A); }
+  .cell-pink { background: linear-gradient(135deg, #E91E8C, #F06292); }
+  .cell-teal { background: linear-gradient(135deg, #00897B, #4DB6AC); }
+  .cell-purple { background: linear-gradient(135deg, #6A1B9A, #AB47BC); }
+  .cell-gold { background: linear-gradient(135deg, #F9A825, #FFD54F); }
+  .cell-red { background: linear-gradient(135deg, #C62828, #EF5350); }
+  .cell-blue { background: linear-gradient(135deg, #1565C0, #42A5F5); }
+  .cell-green { background: linear-gradient(135deg, #2E7D32, #66BB6A); }
+  .cell-indigo { background: linear-gradient(135deg, #283593, #5C6BC0); }
+
+  .verified { color: var(--saffron); font-size: 12px; }
+
+  /* Trend bar */
+  .trend-bar {
+    display: flex;
+    gap: 8px;
+    padding: 10px 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    flex-shrink: 0;
+  }
+  .trend-bar::-webkit-scrollbar { display: none; }
+  .trend-chip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    color: var(--text2);
+    transition: all 0.2s;
+  }
+  .trend-chip:hover { border-color: var(--saffron); color: var(--saffron); }
+  .trend-chip.hot { border-color: rgba(255,107,0,0.4); color: var(--saffron); background: rgba(255,107,0,0.08); }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- STATUS BAR -->
+  <div class="status-bar">
+    <span>9:41</span>
+    <div class="status-icons">
+      <span>▲▲▲</span>
+      <span>WiFi</span>
+      <span>🔋</span>
+    </div>
+  </div>
+
+  <!-- SCREENS -->
+
+  <!-- HOME SCREEN -->
+  <div id="screen-home" class="screen active" style="flex-direction:column;">
+    <div class="top-nav">
+      <div>
+        <div class="logo">Rang</div>
+        <span class="logo-deva">रंग</span>
+      </div>
+      <div class="nav-icons">
+        <div class="nav-icon" onclick="showAIModal()">✨</div>
+        <div class="nav-icon">💬<div class="notif-dot"></div></div>
+      </div>
+    </div>
+
+    <div class="stories-section">
+      <div class="stories-row">
+        <!-- My Story -->
+        <div class="story-item">
+          <div class="story-ring add">
+            <div class="story-avatar">🧑‍🎨</div>
+            <div class="story-add-btn">+</div>
+          </div>
+          <div class="story-name">Your Story</div>
+        </div>
+        <div class="story-item">
+          <div class="story-ring active">
+            <div class="story-avatar">🎭</div>
+          </div>
+          <div class="story-name">Priya</div>
+        </div>
+        <div class="story-item">
+          <div class="story-ring active">
+            <div class="story-avatar">🎪</div>
+          </div>
+          <div class="story-name">Rahul_DLI</div>
+        </div>
+        <div class="story-item">
+          <div class="story-ring active">
+            <div class="story-avatar">🌸</div>
+          </div>
+          <div class="story-name">Sneha</div>
+        </div>
+        <div class="story-item">
+          <div class="story-ring seen">
+            <div class="story-avatar">🎵</div>
+          </div>
+          <div class="story-name">DesiBeats</div>
+        </div>
+        <div class="story-item">
+          <div class="story-ring active">
+            <div class="story-avatar">🦚</div>
+          </div>
+          <div class="story-name">Meera</div>
+        </div>
+        <div class="story-item">
+          <div class="story-ring seen">
+            <div class="story-avatar">🌺</div>
+          </div>
+          <div class="story-name">Arjun</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-bar">
+      <div class="tab active">For You</div>
+      <div class="tab">Following</div>
+      <div class="tab">Trending 🔥</div>
+    </div>
+
+    <div class="scroll-content">
+      <!-- POST 1 -->
+      <div class="post-card">
+        <div class="post-header">
+          <div class="post-avatar">🎭</div>
+          <div class="post-user-info">
+            <div class="post-username">priya.rathore <span class="verified">✦</span></div>
+            <div class="post-location"><span>📍</span> Jaipur, Rajasthan</div>
+          </div>
+          <div class="post-more">•••</div>
+        </div>
+        <div class="post-image">
+          <div class="post-image-bg cell-orange" style="opacity:0.9;"></div>
+          <span style="position:relative;z-index:1;filter:drop-shadow(0 4px 12px rgba(0,0,0,0.5));">🏰</span>
+          <div class="post-image-overlay">
+            <span class="post-festival-tag">🪔 Diwali Vibes</span>
+          </div>
+        </div>
+        <div class="post-actions">
+          <button class="action-btn" onclick="this.classList.toggle('liked')">
+            <span class="icon">🤍</span> 4.2K
+          </button>
+          <button class="action-btn">
+            <span class="icon">💬</span> 218
+          </button>
+          <button class="action-btn">
+            <span class="icon">📤</span>
+          </button>
+          <button class="action-btn post-save">
+            <span class="icon">🔖</span>
+          </button>
+        </div>
+        <div class="post-likes">4,218 likes</div>
+        <div class="post-caption">
+          <span class="username">priya.rathore</span>Diwali in the Pink City hits different every year 🪔✨
+          <span class="hindi">गुलाबी शहर में दीवाली का जादू अलग ही होता है</span>
+          <br><span class="caption-tags">#Diwali2025 #JaipurDiaries #RangRang #PinkCity</span>
+        </div>
+        <div class="ai-badge" onclick="showAIModal('diwali')">
+          <span class="spark">✨</span> Generate AI caption
+        </div>
+        <div class="post-time">3 hours ago</div>
+      </div>
+
+      <!-- POST 2 -->
+      <div class="post-card">
+        <div class="post-header">
+          <div class="post-avatar">🌶️</div>
+          <div class="post-user-info">
+            <div class="post-username">foodie.mumbai <span class="verified">✦</span></div>
+            <div class="post-location"><span>📍</span> Mumbai, Maharashtra</div>
+          </div>
+          <div class="post-more">•••</div>
+        </div>
+        <div class="post-image">
+          <div class="post-image-bg cell-red" style="opacity:0.8;"></div>
+          <span style="position:relative;z-index:1;filter:drop-shadow(0 4px 12px rgba(0,0,0,0.5));">🍛</span>
+          <div class="post-image-overlay">
+            <span class="post-festival-tag">🍽️ Street Food</span>
+          </div>
+        </div>
+        <div class="post-actions">
+          <button class="action-btn liked">
+            <span class="icon">❤️</span> 8.7K
+          </button>
+          <button class="action-btn">
+            <span class="icon">💬</span> 512
+          </button>
+          <button class="action-btn">
+            <span class="icon">📤</span>
+          </button>
+          <button class="action-btn post-save">
+            <span class="icon">🔖</span>
+          </button>
+        </div>
+        <div class="post-likes">8,712 likes</div>
+        <div class="post-caption">
+          <span class="username">foodie.mumbai</span>Vada pav from Dadar. That's it. That's the post. 🔥
+          <span class="hindi">दादर का वडा पाव... बाकी सब बेकार है</span>
+          <br><span class="caption-tags">#MumbaiFoodie #VadaPav #StreetFood #Mumbai</span>
+        </div>
+        <div class="ai-badge" onclick="showAIModal('food')">
+          <span class="spark">✨</span> Generate AI caption
+        </div>
+        <div class="post-time">5 hours ago</div>
+      </div>
+
+      <!-- POST 3 -->
+      <div class="post-card">
+        <div class="post-header">
+          <div class="post-avatar">🦚</div>
+          <div class="post-user-info">
+            <div class="post-username">meera.classical</div>
+            <div class="post-location"><span>📍</span> Varanasi, UP</div>
+          </div>
+          <div class="post-more">•••</div>
+        </div>
+        <div class="post-image">
+          <div class="post-image-bg cell-indigo" style="opacity:0.85;"></div>
+          <span style="position:relative;z-index:1;filter:drop-shadow(0 4px 12px rgba(0,0,0,0.5));">🎵</span>
+          <div class="post-image-overlay">
+            <span class="post-festival-tag">🎶 Classical Music</span>
+          </div>
+        </div>
+        <div class="post-actions">
+          <button class="action-btn" onclick="this.classList.toggle('liked')">
+            <span class="icon">🤍</span> 2.1K
+          </button>
+          <button class="action-btn">
+            <span class="icon">💬</span> 89
+          </button>
+          <button class="action-btn">
+            <span class="icon">📤</span>
+          </button>
+          <button class="action-btn post-save">
+            <span class="icon">🔖</span>
+          </button>
+        </div>
+        <div class="post-likes">2,104 likes</div>
+        <div class="post-caption">
+          <span class="username">meera.classical</span>Morning raga at the ghats 🌅 Raag Bhairav never gets old
+          <span class="hindi">भोर में घाट पर राग भैरव — मन को शांति मिलती है</span>
+          <br><span class="caption-tags">#Varanasi #ClassicalMusic #IndianRagas #GhatLife</span>
+        </div>
+        <div class="post-time">8 hours ago</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXPLORE SCREEN -->
+  <div id="screen-explore" class="screen" style="flex-direction:column;">
+    <div class="top-nav" style="padding-bottom:4px;">
+      <div>
+        <div class="logo">Explore</div>
+      </div>
+      <div class="nav-icons">
+        <div class="nav-icon">🔍</div>
+      </div>
+    </div>
+
+    <div style="padding: 0 16px 8px;">
+      <input type="text" placeholder="🔍  Search Rang..." style="width:100%; padding: 10px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; color: var(--text); font-family: Poppins, sans-serif; font-size: 13px; outline: none;">
+    </div>
+
+    <div class="trend-bar">
+      <div class="trend-chip hot">🔥 Trending</div>
+      <div class="trend-chip">🪔 Festivals</div>
+      <div class="trend-chip">🎵 Music</div>
+      <div class="trend-chip">🍛 Food</div>
+      <div class="trend-chip">✈️ Travel</div>
+      <div class="trend-chip">💃 Dance</div>
+      <div class="trend-chip">🏏 Cricket</div>
+      <div class="trend-chip">🎬 Bollywood</div>
+    </div>
+
+    <div class="scroll-content">
+      <div class="explore-grid">
+        <div class="explore-cell tall cell-orange">🕌<span class="explore-views">1.2M</span></div>
+        <div class="explore-cell cell-pink">💃<span class="explore-reel-icon">▶</span></div>
+        <div class="explore-cell cell-teal">🌊</div>
+        <div class="explore-cell cell-gold">🍛</div>
+        <div class="explore-cell cell-purple">🎵<span class="explore-reel-icon">▶</span></div>
+        <div class="explore-cell wide cell-indigo">🏏<span class="explore-views">5.6M</span></div>
+        <div class="explore-cell cell-red">🌶️</div>
+        <div class="explore-cell cell-green">🌿</div>
+        <div class="explore-cell cell-blue">🌌</div>
+        <div class="explore-cell cell-pink">🌺</div>
+        <div class="explore-cell cell-orange">🎪<span class="explore-reel-icon">▶</span></div>
+        <div class="explore-cell tall cell-teal">🦚<span class="explore-views">892K</span></div>
+        <div class="explore-cell cell-gold">🪔</div>
+        <div class="explore-cell cell-purple">🎭</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- REELS SCREEN -->
+  <div id="screen-reels" class="screen" style="position:relative; flex-direction:column;">
+    <div class="top-nav" style="position:absolute; top:0; left:0; right:0; z-index:10; background: linear-gradient(to bottom, rgba(0,0,0,0.6), transparent);">
+      <div class="logo" style="font-size:20px;">Reels</div>
+      <div class="nav-icons">
+        <div class="nav-icon" style="background:rgba(255,255,255,0.1); border:none;">📷</div>
+      </div>
+    </div>
+
+    <div class="reels-screen" style="flex:1; position:relative;">
+      <div class="reel-full">
+        <div class="cell-pink" style="position:absolute;inset:0;opacity:0.7;"></div>
+        <span style="position:relative;z-index:1;font-size:90px;filter:drop-shadow(0 8px 20px rgba(0,0,0,0.5));">💃</span>
+      </div>
+
+      <div class="reel-overlay">
+        <div class="reel-user">
+          <div class="reel-avatar">💃</div>
+          <div>
+            <div class="reel-username">sandhya.dancer <span class="verified">✦</span></div>
+            <div style="font-size:11px; color:rgba(255,255,255,0.6);">Mumbai</div>
+          </div>
+          <button class="reel-follow">Follow</button>
+        </div>
+        <div class="reel-caption">
+          Bharatanatyam x Bollywood fusion 🔥<br>
+          <span class="hindi-text">दो कलाओं का अद्भुत मेल ✨</span><br>
+          <span style="color:rgba(255,255,255,0.7);">#BharatanatyamFusion #IndianDance #Rang</span>
+        </div>
+        <div class="reel-song">
+          <div class="music-disc">🎵</div>
+          <span>Kesariya (Remix) • Arijit Singh</span>
+        </div>
+      </div>
+
+      <div class="reel-side-actions">
+        <div class="reel-action">
+          <div class="reel-action-icon">❤️</div>
+          <div class="reel-action-label">47K</div>
+        </div>
+        <div class="reel-action">
+          <div class="reel-action-icon">💬</div>
+          <div class="reel-action-label">892</div>
+        </div>
+        <div class="reel-action">
+          <div class="reel-action-icon">📤</div>
+          <div class="reel-action-label">Share</div>
+        </div>
+        <div class="reel-action">
+          <div class="reel-action-icon">✨</div>
+          <div class="reel-action-label">Remix</div>
+        </div>
+        <div class="reel-action" onclick="showAIModal()">
+          <div class="reel-action-icon" style="background:linear-gradient(135deg,rgba(233,30,140,0.4),rgba(106,27,154,0.4));">🤖</div>
+          <div class="reel-action-label">AI Cap</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="position:absolute; bottom: 70px; left: 50%; transform: translateX(-50%); display:flex; gap: 6px;">
+      <div style="width:24px; height:3px; background:white; border-radius:2px;"></div>
+      <div style="width:8px; height:3px; background:rgba(255,255,255,0.3); border-radius:2px;"></div>
+      <div style="width:8px; height:3px; background:rgba(255,255,255,0.3); border-radius:2px;"></div>
+    </div>
+  </div>
+
+  <!-- PROFILE SCREEN -->
+  <div id="screen-profile" class="screen" style="flex-direction:column;">
+    <div class="top-nav">
+      <div style="font-size:16px; font-weight:700;">@rahul.creates</div>
+      <div class="nav-icons">
+        <div class="nav-icon">☰</div>
+      </div>
+    </div>
+
+    <div class="scroll-content">
+      <div class="profile-header">
+        <div class="profile-top">
+          <div class="profile-pic-ring">
+            <div class="profile-pic">🎨</div>
+          </div>
+          <div class="profile-stats">
+            <div class="stat-item">
+              <div class="stat-num">142</div>
+              <div class="stat-label">Posts</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-num">28.4K</div>
+              <div class="stat-label">Followers</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-num">612</div>
+              <div class="stat-label">Following</div>
+            </div>
+          </div>
+        </div>
+        <div class="profile-name-section">
+          <div class="profile-name">Rahul Sharma <span class="verified">✦</span></div>
+          <div class="profile-handle">@rahul.creates</div>
+        </div>
+        <div class="profile-bio">
+          Artist & storyteller from Delhi 🎨<br>
+          <span class="hindi">दिल्ली का कलाकार, दुनिया की कहानियाँ</span>
+        </div>
+        <div class="profile-location">📍 New Delhi, India</div>
+        <div class="profile-btns">
+          <button class="profile-btn primary" onclick="showAIModal()">✨ AI Caption</button>
+          <button class="profile-btn secondary">Edit Profile</button>
+          <button class="profile-btn secondary" style="flex:0; padding: 7px 12px;">👤+</button>
+        </div>
+
+        <!-- Story Highlights -->
+        <div class="profile-highlights">
+          <div class="highlight-item">
+            <div class="highlight-ring"><div class="highlight-inner">🪔</div></div>
+            <div class="highlight-label">Diwali</div>
+          </div>
+          <div class="highlight-item">
+            <div class="highlight-ring" style="background: linear-gradient(135deg, var(--pink), var(--purple-light));"><div class="highlight-inner">🎨</div></div>
+            <div class="highlight-label">Art</div>
+          </div>
+          <div class="highlight-item">
+            <div class="highlight-ring" style="background: linear-gradient(135deg, var(--teal), var(--teal-light));"><div class="highlight-inner">✈️</div></div>
+            <div class="highlight-label">Travel</div>
+          </div>
+          <div class="highlight-item">
+            <div class="highlight-ring" style="background: linear-gradient(135deg, var(--purple), var(--pink));"><div class="highlight-inner">🍛</div></div>
+            <div class="highlight-label">Food</div>
+          </div>
+          <div class="highlight-item">
+            <div class="highlight-ring" style="background: linear-gradient(135deg, #1565C0, #42A5F5);"><div class="highlight-inner">🎵</div></div>
+            <div class="highlight-label">Music</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="profile-grid-tabs">
+        <div class="grid-tab active">⊞</div>
+        <div class="grid-tab">▶</div>
+        <div class="grid-tab">🏷️</div>
+      </div>
+
+      <div class="profile-grid">
+        <div class="profile-cell cell-orange">🏰</div>
+        <div class="profile-cell cell-pink">🌸</div>
+        <div class="profile-cell cell-teal">🌊</div>
+        <div class="profile-cell cell-gold">🍛</div>
+        <div class="profile-cell cell-purple">🎵</div>
+        <div class="profile-cell cell-indigo">🌌</div>
+        <div class="profile-cell cell-red">🌶️</div>
+        <div class="profile-cell cell-green">🌿</div>
+        <div class="profile-cell cell-blue">🎨</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <div class="bottom-nav">
+    <div class="bottom-tab active" id="tab-home" onclick="switchScreen('home')">
+      <div class="bottom-tab-icon">🏠</div>
+      <div class="bottom-tab-label">Home</div>
+    </div>
+    <div class="bottom-tab" id="tab-explore" onclick="switchScreen('explore')">
+      <div class="bottom-tab-icon">🔍</div>
+      <div class="bottom-tab-label">Explore</div>
+    </div>
+    <div class="create-btn" onclick="showAIModal()">＋</div>
+    <div class="bottom-tab" id="tab-reels" onclick="switchScreen('reels')">
+      <div class="bottom-tab-icon">🎬</div>
+      <div class="bottom-tab-label">Reels</div>
+    </div>
+    <div class="bottom-tab" id="tab-profile" onclick="switchScreen('profile')">
+      <div class="bottom-tab-icon">👤</div>
+      <div class="bottom-tab-label">Profile</div>
+    </div>
+  </div>
+
+  <!-- AI CAPTION MODAL -->
+  <div class="ai-modal" id="aiModal" onclick="if(event.target===this)closeAIModal()">
+    <div class="ai-modal-sheet">
+      <div class="ai-sheet-handle"></div>
+      <div class="ai-sheet-title">✨ AI Caption Generator</div>
+      <div class="ai-sheet-sub">Powered by Claude — captions in Hindi, English, or Hinglish</div>
+
+      <div class="ai-lang-toggle">
+        <button class="lang-chip active" onclick="setLang('hinglish',this)">Hinglish 🔥</button>
+        <button class="lang-chip" onclick="setLang('hindi',this)">हिंदी</button>
+        <button class="lang-chip" onclick="setLang('english',this)">English</button>
+      </div>
+
+      <div class="ai-prompts">
+        <div class="ai-prompt-chip" onclick="generateCaption('festival')">🪔 Festival</div>
+        <div class="ai-prompt-chip" onclick="generateCaption('food')">🍛 Foodie</div>
+        <div class="ai-prompt-chip" onclick="generateCaption('travel')">✈️ Travel</div>
+        <div class="ai-prompt-chip" onclick="generateCaption('dance')">💃 Dance</div>
+        <div class="ai-prompt-chip" onclick="generateCaption('cricket')">🏏 Cricket</div>
+        <div class="ai-prompt-chip" onclick="generateCaption('bollywood')">🎬 Bollywood</div>
+      </div>
+
+      <div class="ai-result" id="aiResult">
+        <div class="ai-loading">
+          <span>Tap a vibe to generate your caption</span>
+        </div>
+      </div>
+
+      <div class="ai-actions">
+        <button class="ai-btn secondary" onclick="closeAIModal()">Cancel</button>
+        <button class="ai-btn primary" id="copyBtn" onclick="copyCaption()" style="display:none;">📋 Copy Caption</button>
+        <button class="ai-btn primary" id="generateBtn" onclick="generateCaption(currentVibe)" style="display:none;">🔄 Regenerate</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentLang = 'hinglish';
+let currentVibe = 'festival';
+
+function switchScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.bottom-tab').forEach(t => t.classList.remove('active'));
+  const s = document.getElementById('screen-' + name);
+  const t = document.getElementById('tab-' + name);
+  if (s) s.classList.add('active');
+  if (t) t.classList.add('active');
+}
+
+function showAIModal(vibe) {
+  document.getElementById('aiModal').classList.add('show');
+  if (vibe) generateCaption(vibe);
+}
+
+function closeAIModal() {
+  document.getElementById('aiModal').classList.remove('show');
+}
+
+function setLang(lang, el) {
+  currentLang = lang;
+  document.querySelectorAll('.lang-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+}
+
+let lastCaption = '';
+
+async function generateCaption(vibe) {
+  currentVibe = vibe;
+  const result = document.getElementById('aiResult');
+  const copyBtn = document.getElementById('copyBtn');
+  const regenBtn = document.getElementById('generateBtn');
+
+  result.innerHTML = `<div class="ai-loading">Generating your caption <div class="dot-bounce"><span></span><span></span><span></span></div></div>`;
+  copyBtn.style.display = 'none';
+  regenBtn.style.display = 'none';
+
+  const langInstructions = {
+    hinglish: 'Write in Hinglish (mix of Hindi and English, casual Indian internet tone). Use some Hindi words naturally mixed into English sentences.',
+    hindi: 'Write entirely in Hindi using Devanagari script.',
+    english: 'Write in Indian English with Indian cultural references and expressions.'
+  };
+
+  const vibePrompts = {
+    festival: 'a vibrant Indian festival (Diwali, Holi, Navratri, Eid, etc.) post showing lights, colors, and celebration',
+    food: 'delicious Indian street food or home-cooked Indian meal — could be chaat, vada pav, biryani, or dal chawal',
+    travel: 'a beautiful travel destination in India — could be Rajasthan, Kerala, Himalayas, Varanasi, or Mumbai',
+    dance: 'an Indian dance performance — could be Bharatanatyam, Bollywood dance, or Garba',
+    cricket: 'celebrating India winning a cricket match or the excitement of IPL',
+    bollywood: 'a Bollywood-inspired post about movies, songs, or celebrity culture'
+  };
+
+  const prompt = `You are a creative Indian social media caption writer for "Rang" (रंग), India's coolest social app. 
+
+Generate a single Instagram-style caption for: ${vibePrompts[vibe] || vibe}
+
+Language style: ${langInstructions[currentLang]}
+
+Requirements:
+- Keep it short (2-4 lines max)  
+- Include 4-6 relevant hashtags at the end (mix of English and Hindi hashtags)
+- Add 2-3 relevant emojis naturally
+- Make it feel authentic, fun, and culturally Indian
+- Capture the essence of India's vibrant culture
+- Only output the caption text, nothing else`;
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 300,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+
+    const data = await response.json();
+    const caption = data.content?.[0]?.text || 'Could not generate caption. Try again!';
+    lastCaption = caption;
+
+    result.innerHTML = `<div style="font-size:13px; line-height:1.7; color:var(--text);">${caption.replace(/\n/g, '<br>')}</div>`;
+    copyBtn.style.display = 'flex';
+    regenBtn.style.display = 'flex';
+  } catch (e) {
+    result.innerHTML = `<div style="color:var(--text3); font-size:13px;">✦ Could not connect to AI. Check your connection.</div>`;
+  }
+}
+
+function copyCaption() {
+  if (lastCaption && navigator.clipboard) {
+    navigator.clipboard.writeText(lastCaption).then(() => {
+      const btn = document.getElementById('copyBtn');
+      btn.textContent = '✓ Copied!';
+      setTimeout(() => btn.textContent = '📋 Copy Caption', 2000);
+    });
+  }
+}
+</script>
+</body>
+</html>
